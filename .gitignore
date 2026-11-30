@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Sensitive information
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Logs
+*.log
+
+# macOS
+.DS_Store

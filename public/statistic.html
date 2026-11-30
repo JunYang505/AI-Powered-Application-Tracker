@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Internship Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+    <h1>Applications Statistics</h1>
+    </header>
+    
+
+    <section>
+        <button type="button" id="mainPage">Job Applications</button>
+        <button type="button" id="statisticsPage">Applications Statistics</button>
+        <button type="button" id="AI_insertPage">AI Applications Insert</button>
+        <button type="button" id="logout">Log out</button>
+
+        <script>
+            const mainPage = document.getElementById("mainPage");
+            const statisticsPage = document.getElementById("statisticsPage");
+            const AI_insertPage= document.getElementById("AI_insertPage");
+            const logout = document.getElementById("logout");
+
+            mainPage.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+
+            statisticsPage.addEventListener('click', () => {
+                window.location.href = 'statistic.html';
+            });
+
+            AI_insertPage.addEventListener('click', () => {
+                window.location.href = 'AI_insert.html';
+            });
+
+            logout.addEventListener('click', async() => {
+                try {
+                    const response = await fetch ('/logout' , {
+                        method : 'POST'
+                    });
+
+                    if (response.ok) {
+
+                        window.location.href = 'login.html';
+                        alert('Logout successfully!');
+                    } else (
+                        alert("Fail logout")
+                    );
+                } catch (err) {
+                    console.error(err);
+                    alert('Fail Logout');
+                } 
+
+            });
+
+        </script>
+
+    </section>
+
+    <section>
+    
+
+    <h2>By status</h2>
+    <div id="statusStats"></div>
+
+    <h2>By company</h2>
+    <div id="companyStats"></div>
+    </section>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

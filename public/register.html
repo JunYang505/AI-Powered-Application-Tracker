@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Register</h1>
+    </header>
+
+    <section>
+        <p>
+            <lable for="username">Username:</lable>
+            <input type="text" id="username" name="username">
+        </p>
+
+        <p>
+            <lable for="password">password:</lable>
+            <input type="password" id="password" name="password">
+        </p>
+
+        <p>
+            <lable for="retypepassword">Confirm password:</lable>
+            <input type="password" id="retypepassword" name="retypepassword">
+        </p>
+
+    </section>
+
+    <section>
+        <button type="button" id="login">Login</button>
+        <button type="button" id="register">Register</button>
+    </section>
+
+    <script>   
+        const login = document.getElementById('login');
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+        const retypepassword = document.getElementById('retypepassword');
+        
+        const register = document.getElementById('register');
+
+        login.addEventListener("click" , () => {
+            window.location.href = '/login.html';
+        });
+
+        register.addEventListener("click" , async () => {
+            
+            if ( password.value !== retypepassword.value ) {
+                return alert('The passwords are not same');
+            };
+
+            try{
+                const response = await fetch('/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: username.value , password: password.value })
+                        });
+
+                const data = await response.json().catch(() => null);
+                if (!response.ok) {
+                    alert(data?.error || 'Fail');
+                    return;
+                } else {
+                    alert('User is created successfully!');
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert('Fail registeration');
+            };
+
+        });
+
+    </script>
+</body>
+
+</html>

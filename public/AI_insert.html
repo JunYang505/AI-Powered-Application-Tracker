@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Internship Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>AI Application Insert</h1>
+    </header>
+
+    <section>
+        <button type="button" id="mainPage">Job Applications</button>
+        <button type="button" id="statisticsPage">Applications Statistics</button>
+        <button type="button" id="AI_insertPage">AI Applications Insert</button>
+        <button type="button" id="logout">Log out</button>
+
+        <script>
+            const mainPage = document.getElementById("mainPage");
+            const statisticsPage = document.getElementById("statisticsPage");
+            const AI_insertPage= document.getElementById("AI_insertPage");
+            const logout = document.getElementById("logout");
+
+            mainPage.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+
+            statisticsPage.addEventListener('click', () => {
+                window.location.href = 'statistic.html';
+            });
+
+            AI_insertPage.addEventListener('click', () => {
+                window.location.href = 'AI_insert.html';
+            });
+
+            logout.addEventListener('click', async() => {
+                try {
+                    const response = await fetch ('/logout' , {
+                        method : 'POST'
+                    });
+
+                    if (response.ok) {
+
+                        window.location.href = 'login.html';
+                        alert('Logout successfully!');
+                    } else (
+                        alert("Fail logout")
+                    );
+                } catch (err) {
+                    console.error(err);
+                    alert('Fail Logout');
+                } 
+
+            });
+
+        </script>
+
+    </section>
+
+    <section>
+        <input type="file" id="imageInput" accept="image/*">
+        <br>
+        <img id="preview" alt="Photo" style="max-width: 300px; display: none;">
+        <button type="button" id="uploadBtn">Upload</button>
+        <div id="spinner" class="spinner" hidden></div>
+
+        <style>
+            .spinner {
+                width: 30px;
+                height: 30px;
+                margin: 15px auto;
+                border: 4px solid #ccc;
+                border-top-color: #5f6e43;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+
+            .spinner[hidden] {
+                display: none;
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>
+
+    </section>
+
+    <section>
+        <h2>Edit or Add</h2>
+
+        <table border="1">
+            <tr>
+                <th>Company</th>
+                <th>Position</th>
+                <th>Date</th>
+                <th>Link</th>
+                <th>Status</th>
+            </tr>
+
+            <tbody id="addBody">
+
+            </tbody>
+        </table>
+
+        <button type="button" id="addApplication">Add</button>
+    </section>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+            const preview = document.getElementById('preview');
+
+            imageInput.addEventListener('change', () => {
+                const file = imageInput.files[0];
+
+                if (!file) {
+                    preview.style.display = 'none';
+                    return;
+                }
+
+                preview.src = URL.createObjectURL(file);
+
+                preview.style.display = 'block';
+            });
+
+            document.getElementById('uploadBtn').addEventListener('click', () => {
+                const file = imageInput.files[0];
+                if (!file || !file.type.startsWith('image/')) {
+                    return alert('Please choose an image');
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = async () => {
+                    document.getElementById('spinner').hidden = false;   // 开始转
+
+                    try {
+                        localStorage.setItem('image', reader.result)
+
+                        const img = localStorage.getItem('image');
+
+                        if (!img) {
+                            alert('Upload failed');
+                        }
+
+                        const response = await fetch('/api/ai/insert', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ image: img })
+                        });
+                        if (!response.ok) return alert('Failed');
+
+                        const list = await response.json();
+
+                        addList(list);
+                    } catch (err) {
+                        alert('Failed: ' + err.message);
+                    } finally {
+                        document.getElementById('spinner').hidden = true;   // 停止转
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            });
+
+
+            //localstorage table
+            console.log("Hello, JavaScript!");
+
+            const company = document.getElementById("company");
+            const position = document.getElementById("position");
+            const date = document.getElementById("date");
+            const link = document.getElementById("link");
+            const status1 = document.getElementById("status");
+            const addApplication = document.getElementById("addApplication");
+            const addBody = document.getElementById("addBody");
+
+            const storageKey = "pendingApplications";
+
+            let applications = JSON.parse(localStorage.getItem(storageKey) || "[]"); //fetch old data or create a new array
+
+            const statusOrder = {// encode the status for ranking
+                Offer: 1,
+                Interviewing: 2,
+                Applied: 3,
+                Rejected: 4,
+            };
+
+            function escapeHTML(value) {//prevent user type in html codes
+                return String(value).replace(/[&<>"']/g, function (char) {
+                    return {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;"
+                    }[char];
+                });
+            }
+
+            function render() {
+                applications = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+                addBody.innerHTML = "";
+
+                for (const application of applications) {
+                    const row = `
+            <tr id="row${application.id}">
+                <td>${escapeHTML(application.company)}</td>
+                <td>${escapeHTML(application.position)}</td>
+                <td>${escapeHTML(application.date)}</td>
+                <td>${escapeHTML(application.link)}</td>
+                <td>${escapeHTML(application.status1)}</td>
+                <td><button type="button" id="deleteBtn${application.id}">delete</button></td>
+            </tr>
+        `;
+
+                    addBody.innerHTML += row;
+                }
+            }
+
+            // put every item of the AI list into localStorage
+            function addList(list) {
+                for (const item of list) {
+                    const application = {
+                        id: Math.max(0, ...applications.map(item => item.id)) + 1, //get the largest id + 1 to prevent repeated id
+                        company: item.company,
+                        position: item.position,
+                        date: item.appliedDate,
+                        link: item.link,
+                        status1: item.status
+                    };
+
+                    applications.push(application);
+                }
+
+                localStorage.setItem(storageKey, JSON.stringify(applications));
+
+                render();
+            }
+
+            // Add: send localStorage to the backend one by one
+            addApplication.addEventListener("click", async function () {
+                addApplication.disabled = true;
+
+                try {
+                    for (const application of JSON.parse(localStorage.getItem(storageKey) || "[]")) {
+                        const response = await fetch("/api/applications", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                company: application.company,
+                                position: application.position,
+                                appliedDate: application.date,
+                                link: application.link,
+                                status: application.status1
+                            })
+                        });
+
+                        if (response.ok) { // remove only the ones that were saved
+                            applications = applications.filter(item => item.id !== application.id);
+                            localStorage.setItem(storageKey, JSON.stringify(applications));
+                        }
+                    }
+                } catch (err) {
+                    alert(err.message);
+                } finally {
+                    addApplication.disabled = false;
+                    render();
+                }
+            });
+
+            addBody.addEventListener("click", function (event) {
+                const button = event.target.closest('button[id^="deleteBtn"]');
+
+                if (button) {
+                    const number = button.id.slice("deleteBtn".length);
+
+                    document.getElementById("row" + number).remove();
+
+                    applications = applications.filter(function (item) {
+                        return item.id !== Number(number);
+                    });
+
+                    localStorage.setItem(storageKey, JSON.stringify(applications));
+                }
+            });
+
+
+            render();
+    </script>
+
+</body>
+
+</html>

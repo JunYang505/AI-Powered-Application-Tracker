@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Login</h1>
+    </header>
+
+    <section>
+        <p>
+            <lable for="username">Username:</lable>
+            <input type="text" id="username" name="username">
+        </p>
+
+        <p>
+            <lable for="password">password:</lable>
+            <input type="password" id="password" name="password">
+        </p>
+
+    </section>
+
+    <section>
+        <button type="button" id="login">Login</button>
+        <button type="button" id="register">Register</button>
+    </section>
+
+    <script>
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+
+        const login = document.getElementById('login');
+        const register = document.getElementById('register');
+
+        login.addEventListener("click" , async () => {
+            try{
+                const response = await fetch('/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: username.value , password: password.value })
+                        });
+
+                const data = await response.json().catch(() => null);
+                if (!response.ok) {
+                    alert(data?.error || 'Fail');
+                    return;
+                } else if (response.ok) {
+                    window.location.href = '/index.html';
+                } else {
+                    alert('Fail');
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert('Fail Login');
+            };
+
+        });
+
+        register.addEventListener("click" , () => {
+            window.location.href = '/register.html';
+        });
+    </script>
+</body>
+
+</html>
