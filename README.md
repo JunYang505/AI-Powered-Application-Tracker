@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/49caa58a-201b-4646-9b9a-0f7427226019
+
 # AI-Powered Internship Application Tracker
 
 ## Project Overview
